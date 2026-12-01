@@ -75,8 +75,17 @@ const displayColumns = photoColumns.map((column, columnIndex) => {
 				<span class="hero-cross hero-cross--one"></span>
 				<span class="hero-cross hero-cross--two"></span>
 				<span class="hero-deco-label hero-deco-label--top">ON AIR</span>
-				<span class="hero-deco-label hero-deco-label--bottom">SAY HI</span>
 			</div>
+
+			<button class="meet-waterspeaker" type="button" aria-label="SAY HI" aria-expanded="false" aria-controls="meet-chat">
+				<span class="meet-orb" aria-hidden="true">
+					<img class="meet-shadow" src={withBase("/meet-waterspeaker-orb.png")} alt="" width="1376" height="1152" />
+					<img class="meet-sphere" src={withBase("/meet-waterspeaker-orb.png")} alt="" width="1376" height="1152" />
+				</span>
+				<span class="meet-label">SAY HI</span>
+			</button>
+
+
 
 			<div class="hero-copy">
 				<p class="eyebrow">ABOUT ME</p>
@@ -250,10 +259,100 @@ const displayColumns = photoColumns.map((column, columnIndex) => {
 				))}
 			</div>
 		</section>
+			<aside id="meet-chat" class="meet-chat" role="dialog" aria-label="和我的智能体聊一聊" hidden>
+				<header class="meet-chat-header">
+					<button class="meet-reset" type="button">重新开始</button>
+					<button class="meet-close" type="button" aria-label="关闭对话框">×</button>
+				</header>
+				<div class="meet-chat-body">
+					<div class="meet-welcome">
+					<span class="meet-orb meet-chat-icon" aria-hidden="true">
+						<img class="meet-shadow" src={withBase("/meet-waterspeaker-orb.png")} alt="" width="1376" height="1152" />
+						<img class="meet-sphere" src={withBase("/meet-waterspeaker-orb.png")} alt="" width="1376" height="1152" />
+					</span>
+					<p class="meet-chat-welcome">你好，想从哪里开始了解她？</p>
+					<p class="meet-chat-intro">关于探索、设计，或生活里的小事，都可以从一个问题聊起。</p>
+					<p class="meet-prompt-label">你也许会好奇</p>
+					<div class="meet-prompts"></div>
+					</div>
+					<div class="meet-messages" role="log" aria-label="对话记录" aria-live="polite"></div>
+				</div>
+				<form class="meet-compose">
+					<label class="meet-input-label" for="meet-question">想问些什么？</label>
+					<div class="meet-input-row"><textarea id="meet-question" rows="1" placeholder="想了解我的哪一面？" maxlength="1000"></textarea><button type="submit" class="meet-send" aria-label="发送问题"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7" /></svg></button></div>
+					<p class="meet-chat-note" aria-live="polite">正在连接对话服务…</p>
+				</form>
+			</aside>
 	</main>
 </Base>
 
 <style>
+	.meet-chat-header { gap: 8px; }
+	.meet-reset { margin-right: auto; padding: 5px 8px; border: 0; border-radius: 6px; background: transparent; color: #999; font: 11px var(--font-geist-sans); cursor: pointer; }
+	.meet-reset:hover { background: #f5f5f5; color: #555; }
+	.meet-messages { display: flex; flex-direction: column; gap: 18px; padding-block: 10px; }
+	.meet-messages :global(.meet-message) { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; font: 13px/1.95 var(--font-geist-sans); }
+	.meet-messages :global(.meet-message--user) { align-self: flex-end; max-width: 90%; padding: 9px 13px; border-radius: 14px 14px 3px 14px; background: #f1f1f1; color: #444; }
+	.meet-messages :global(.meet-message--assistant) { color: #555; }
+	.meet-messages :global(.meet-message--pending) { color: #999; font-family: var(--font-wenkai); }
+	.meet-messages :global(.meet-loading-dots) { display: inline-flex; gap: 0.04em; margin-left: 0.08em; }
+	.meet-messages :global(.meet-loading-dot) { opacity: 0; }
+	.meet-messages :global(.meet-loading-dot:nth-child(1)) { animation: meet-dot-one 1.6s step-end infinite; }
+	.meet-messages :global(.meet-loading-dot:nth-child(2)) { animation: meet-dot-two 1.6s step-end infinite; }
+	.meet-messages :global(.meet-loading-dot:nth-child(3)) { animation: meet-dot-three 1.6s step-end infinite; }
+	@keyframes meet-dot-one { 0% { opacity: 0; } 25% { opacity: 1; } }
+	@keyframes meet-dot-two { 0% { opacity: 0; } 50% { opacity: 1; } }
+	@keyframes meet-dot-three { 0% { opacity: 0; } 75% { opacity: 1; } }
+	@media (prefers-reduced-motion: reduce) {
+		.meet-messages :global(.meet-loading-dot:nth-child(n)) { animation: none; opacity: 1; }
+	}
+	.meet-messages :global(.meet-message--error) { color: #777; padding: 10px; border: 1px dashed #ccc; border-radius: 8px; }
+	.meet-messages :global(.meet-message--assistant.is-typing)::after {
+		content: ""; display: inline-block; width: 2px; height: 1em;
+		margin-left: 3px; vertical-align: -0.12em; background: #999;
+		animation: meet-caret 900ms steps(2, start) infinite;
+	}
+	.meet-chat-body.is-typing { scroll-behavior: auto; }
+	@keyframes meet-caret { to { opacity: 0; } }
+	@media (prefers-reduced-motion: reduce) {
+		.meet-messages :global(.meet-message--assistant.is-typing)::after { animation: none; }
+	}
+	.meet-send:disabled { opacity: .35; cursor: default; }
+	.meet-chat-body { scroll-behavior: smooth; }
+	@media (prefers-reduced-motion: reduce) { .meet-chat-body { scroll-behavior: auto; } }
+
+	.meet-chat[hidden] { display: none; }
+	.meet-chat {
+		position: fixed; z-index: 50; right: clamp(20px, 4vw, 64px); bottom: 28px;
+		width: min(350px, calc(100vw - 32px)); max-height: min(550px, calc(100dvh - 150px));
+		display: flex; flex-direction: column; overflow: hidden;
+		border: 1px solid #e5e5e5; border-radius: 18px; background: #ffffff;
+		box-shadow: 0 16px 64px rgb(0 0 0 / 10%), 0 2px 8px rgb(0 0 0 / 3%);
+		color: var(--color-charcoal);
+	}
+	.meet-chat-header { display:flex; justify-content:flex-end; padding:8px 10px 0; flex-shrink:0; }
+	.meet-close { border:0; background:transparent; color:#888888; width:32px; height:32px; font-size:25px; cursor:pointer; border-radius:50%; }
+	.meet-chat-body { padding:0 20px 20px; overflow-y:auto; min-height:0; }
+	.meet-orb.meet-chat-icon { width:112px; flex-shrink:0; margin:0 auto 6px; }
+	.meet-chat-welcome { font-family:var(--font-wenkai); font-size:19px; margin:0 0 10px; }
+	.meet-chat-intro { font-size:13px; line-height:1.9; color:#777777; margin:0 0 18px; }
+	.meet-prompt-label { color:#999999; font-size:11px; margin:0 0 10px; }
+	.meet-prompts { display:grid; gap:8px; }
+	.meet-prompts :global(.meet-prompt) { display:flex; align-items:center; justify-content:space-between; width:100%; gap:12px; padding:11px 12px; border:1px solid #e8e8e8; border-radius:12px; background:#fafafa; color:#555555; font-family:var(--font-wenkai); font-size:15px; line-height:1.45; text-align:left; cursor:pointer; }
+	.meet-prompts :global(.meet-prompt:hover) { background:#f0f0f0; }
+	.meet-prompts :global(.meet-prompt span) { flex:0 0 auto; color:#999999; }
+	.meet-compose { padding:12px 16px; flex-shrink:0; border-top:1px solid #eeeeee; }
+	.meet-input-label { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }
+	.meet-input-row { display:flex; align-items:center; gap:8px; border:1px solid #e5e5e5; border-radius:14px; padding:9px 10px 9px 14px; background:white; }
+	.meet-input-row:focus-within { border-color:#999999; }
+	.meet-input-row textarea { flex:1; min-width:0; border:0; outline:0; background:transparent; resize:none; font:13px/1.7 var(--font-geist-sans); color:var(--color-charcoal); }
+	.meet-input-row textarea::placeholder { color:#aaaaaa; }
+	.meet-send { display:grid; place-items:center; flex:0 0 30px; width:30px; height:30px; padding:0; line-height:1; border:0; border-radius:50%; background:#333333; color:white; font-size:20px; cursor:pointer; }
+	.meet-chat-note { margin:9px 0 0; text-align:center; color:#999999; font-size:10px; line-height:1.5; }
+	.meet-chat button:focus-visible { outline:2px solid #333333; outline-offset:3px; }
+	.meet-waterspeaker { cursor:pointer !important; }
+	@media(max-width:680px) { .meet-chat { right:16px; bottom:16px; } }
+
 	h1,
 	h2,
 	h3,
@@ -265,6 +364,91 @@ const displayColumns = photoColumns.map((column, columnIndex) => {
 		position: relative;
 		isolation: isolate;
 		padding-block: 96px;
+	}
+
+	.meet-waterspeaker {
+		position: absolute;
+		z-index: 2;
+		top: 59%;
+		right: 0;
+		transform: translateY(-50%);
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		gap: 6px;
+		width: 150px;
+		padding: 0;
+		border: 0;
+		background: transparent;
+		color: var(--color-stone);
+		font-family: var(--font-geist-mono);
+		font-size: 12px;
+		letter-spacing: 0.02em;
+		line-height: 1.5;
+		cursor: default;
+	}
+
+	.meet-label {
+		margin-top: -14px;
+		color: var(--color-smoke);
+		font-family: var(--font-geist-mono);
+		font-size: var(--text-eyebrow);
+		letter-spacing: var(--tracking-label);
+		text-transform: uppercase;
+	}
+
+	.meet-orb {
+		position: relative;
+		display: block;
+		width: 126px;
+		aspect-ratio: 1376 / 1152;
+	}
+
+	.meet-orb img {
+		position: absolute;
+		inset: 0;
+		width: 100%;
+		height: 100%;
+	}
+
+	.meet-shadow {
+		mask-image: linear-gradient(transparent 76%, #000 83%);
+	}
+
+	.meet-sphere {
+		clip-path: ellipse(28% 33% at 51.4% 47.8%);
+		transform-origin: 51.4% 47.8%;
+		animation: meet-orb-spin 36s linear infinite;
+	}
+
+	@keyframes meet-orb-spin {
+		to { transform: rotate(360deg); }
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.meet-sphere { animation: none; }
+	}
+
+	.meet-waterspeaker:focus-visible {
+		outline: 1px solid var(--color-stone);
+		outline-offset: 6px;
+		border-radius: 12px;
+	}
+
+	@media (max-width: 1199px) {
+		.hero {
+			display: flex;
+			flex-direction: column;
+		}
+
+		.meet-waterspeaker {
+			position: relative;
+			top: auto;
+			right: auto;
+			transform: none;
+			order: 1;
+			margin: 32px 0 0 auto;
+		}
 	}
 
 	.hero-copy {
@@ -482,12 +666,6 @@ const displayColumns = photoColumns.map((column, columnIndex) => {
 		top: 12%;
 		right: 25%;
 		animation-delay: 440ms;
-	}
-
-	.hero-deco-label--bottom {
-		right: 8%;
-		bottom: 14%;
-		animation-delay: 520ms;
 	}
 
 	@keyframes fade-rise {
@@ -900,6 +1078,229 @@ const displayColumns = photoColumns.map((column, columnIndex) => {
 </style>
 
 <script>
+	const meetTrigger = document.querySelector<HTMLButtonElement>(".meet-waterspeaker");
+	const meetChat = document.querySelector<HTMLElement>(".meet-chat");
+	const meetClose = document.querySelector<HTMLButtonElement>(".meet-close");
+	const meetInput = document.querySelector<HTMLTextAreaElement>("#meet-question");
+	const closeMeet = () => {
+		if (!meetChat || !meetTrigger) return;
+		meetChat.hidden = true;
+		meetTrigger.setAttribute("aria-expanded", "false");
+		meetTrigger.focus();
+	};
+	const meetPrompts = document.querySelector<HTMLElement>(".meet-prompts");
+	const promptPool = [
+		"她为什么喜欢去那些遥远的地方？",
+		"设计对她来说，意味着什么？",
+		"她怎么看 AI 对设计工作的影响？",
+		"她是不是一个特别喜欢抽象思考的人？",
+		"她为什么喜欢徒步？",
+		"她会质疑 AI 给出的解释吗？",
+		"她是一个特别自律的人吗？",
+		"她做过哪些自己动手的小东西？",
+		"她跑过半马吗？",
+		"引体向上是怎么练成的？",
+		"尼泊尔那趟徒步，她印象最深的是什么？",
+		"她为什么做这个网站？",
+		"她怎么看成长这件事？",
+		"她旅行时会把什么带回来？",
+		"乞力马扎罗山上，她是怎么过的？",
+		"她上过哪些学校？",
+		"她还想去哪里？",
+		"她怎么和人合作？",
+		"她为什么去禅修？",
+		"她为什么开始做公益？",
+		"她的好奇心通常会被什么激发？",
+		"她喜欢怎样认识一个新地方？",
+		"她从运动中获得了什么？",
+		"她为什么喜欢与不同的人对话？",
+		"她做播客时最在意什么？",
+		"她怎样看待创作与表达？",
+		"她使用 AI 做东西时学到了什么？",
+		"她如何看待计划与意外？",
+	];
+	const renderPrompts = () => {
+		if (!meetPrompts) return;
+		const pool = [...promptPool];
+		for (let i = pool.length - 1; i > 0; i--) {
+			const j = Math.floor(Math.random() * (i + 1));
+			[pool[i], pool[j]] = [pool[j], pool[i]];
+		}
+		meetPrompts.replaceChildren();
+		for (const question of pool.slice(0, 3)) {
+			const button = document.createElement("button");
+			button.type = "button";
+			button.className = "meet-prompt";
+			button.append(question);
+			const arrow = document.createElement("span");
+			arrow.setAttribute("aria-hidden", "true");
+			arrow.textContent = "↗";
+			button.append(arrow);
+			button.addEventListener("click", () => {
+				if (!meetInput || sending) return;
+				meetInput.value = question;
+				syncSend();
+				meetForm?.requestSubmit();
+			});
+			meetPrompts.append(button);
+		}
+	};
+	meetTrigger?.addEventListener("click", () => {
+		if (!meetChat) return;
+		if (!meetChat.hidden) { closeMeet(); return; }
+		if (meetWelcome && !meetWelcome.hidden) renderPrompts();
+		meetChat.hidden = false;
+		meetTrigger.setAttribute("aria-expanded", "true");
+		meetClose?.focus();
+	});
+	meetClose?.addEventListener("click", closeMeet);
+	document.addEventListener("keydown", (event) => {
+		if (event.key === "Escape" && meetChat && !meetChat.hidden) closeMeet();
+	});
+	const meetForm = document.querySelector<HTMLFormElement>(".meet-compose");
+	const meetSend = document.querySelector<HTMLButtonElement>(".meet-send");
+	const meetNote = document.querySelector<HTMLElement>(".meet-chat-note");
+	const meetMessages = document.querySelector<HTMLElement>(".meet-messages");
+	const meetWelcome = document.querySelector<HTMLElement>(".meet-welcome");
+	const meetBody = document.querySelector<HTMLElement>(".meet-chat-body");
+	const isLocal = ["localhost", "127.0.0.1"].includes(window.location.hostname);
+	const trialApi = import.meta.env.PUBLIC_MEET_API_BASE || "";
+	const service = trialApi || "http://127.0.0.1:18876";
+	let sessionId = crypto.randomUUID();
+	let history: { role: "user" | "assistant"; content: string; source_ids?: string[] }[] = [];
+	let sending = false;
+	let activeRequest: AbortController | null = null;
+	let serviceMode = "";
+	let serviceReady = false;
+	const baseNote = () => serviceMode === "reference" ? "已审核回答预览 · 非 AI 生成" : "AI 介绍者 · 不代表本人实时交流 · 对话会被记录用于改进，请勿输入隐私信息";
+	const syncSend = () => { if (meetSend) meetSend.disabled = sending || !meetInput?.value.trim(); };
+	const checkService = async () => {
+		if (!isLocal && !trialApi) { if (meetNote) meetNote.textContent = "对话暂仅在本地开放。"; return; }
+		try {
+			const response = await fetch(service + "/status", { signal: AbortSignal.timeout(trialApi ? 15000 : 3000), cache: "no-store" });
+			if (!response.ok) throw new Error();
+			const data = await response.json();
+			serviceMode = data.mode; serviceReady = data.ready === true;
+			if (meetNote && !sending) meetNote.textContent = serviceReady ? baseNote() : "对话服务尚未接通，请稍后再来。";
+		} catch { serviceReady = false; if (meetNote && !sending) meetNote.textContent = trialApi ? "暂未确认连接状态，可以直接提问重试。" : "对话服务暂时不可用。"; }
+	};
+	const addMessage = (text: string, kind: string) => {
+		const message = document.createElement("p");
+		message.className = `meet-message meet-message--${kind}`;
+		message.textContent = text; meetMessages?.append(message); return message;
+	};
+	const scrollMessages = () => { if (meetBody) meetBody.scrollTop = meetBody.scrollHeight; };
+	const revealReply = (element: HTMLElement, text: string, signal: AbortSignal) => new Promise<void>((resolve, reject) => {
+		const characters = Array.from(text);
+		const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+		if (reducedMotion || meetChat?.hidden || document.hidden) { element.textContent = text; resolve(); return; }
+		const rate = Math.min(160, Math.max(65, characters.length / 9));
+		const started = performance.now();
+		let shown = 0;
+		let frame = 0;
+		let finished = false;
+		const cleanup = () => {
+			cancelAnimationFrame(frame);
+			element.classList.remove("is-typing");
+			meetBody?.classList.remove("is-typing");
+			meetMessages?.setAttribute("aria-busy", "false");
+			signal.removeEventListener("abort", abort);
+			document.removeEventListener("visibilitychange", finishWhenHidden);
+		};
+		const finish = () => {
+			if (finished) return;
+			finished = true; element.textContent = text; cleanup(); resolve();
+		};
+		const abort = () => {
+			if (finished) return;
+			finished = true; cleanup(); reject(new DOMException("Reply cancelled", "AbortError"));
+		};
+		const finishWhenHidden = () => { if (document.hidden) finish(); };
+		const tick = (now: number) => {
+			if (signal.aborted) { abort(); return; }
+			if (meetChat?.hidden) { finish(); return; }
+			const count = Math.min(characters.length, Math.max(1, Math.floor((now - started) * rate / 1000)));
+			if (count > shown) {
+				const follow = meetBody ? meetBody.scrollHeight - meetBody.scrollTop - meetBody.clientHeight < 72 : false;
+				element.textContent = characters.slice(0, count).join(""); shown = count;
+				if (follow && meetBody) meetBody.scrollTop = meetBody.scrollHeight;
+			}
+			if (shown >= characters.length) { finish(); return; }
+			frame = requestAnimationFrame(tick);
+		};
+		element.textContent = "";
+		element.classList.add("is-typing"); meetBody?.classList.add("is-typing");
+		meetMessages?.setAttribute("aria-busy", "true");
+		signal.addEventListener("abort", abort, { once: true });
+		document.addEventListener("visibilitychange", finishWhenHidden);
+		frame = requestAnimationFrame(tick);
+	});
+
+	meetForm?.addEventListener("submit", async (event) => {
+		event.preventDefault();
+		const question = meetInput?.value.trim();
+		if (!question || !meetInput || sending) return;
+		// Claim the send before checking availability to prevent duplicate submits.
+		sending = true; syncSend();
+		if (!serviceReady && !trialApi) await checkService();
+		if (!serviceReady && !trialApi) { sending = false; syncSend(); if (meetNote) meetNote.textContent = "对话服务尚未接通，请稍后重试。"; return; }
+		if (question.length > 1000) { sending = false; syncSend(); if (meetNote) meetNote.textContent = "问题请控制在 1000 字以内。"; return; }
+		if (meetWelcome) meetWelcome.hidden = true;
+		addMessage(question, "user"); meetInput.value = ""; syncSend();
+		const pending = addMessage(serviceMode === "reference" ? "正在查找已审核回答" : "想一想", "pending");
+		const dots = document.createElement("span");
+		dots.className = "meet-loading-dots";
+		dots.setAttribute("aria-hidden", "true");
+		for (let i = 0; i < 3; i++) {
+			const dot = document.createElement("span");
+			dot.className = "meet-loading-dot";
+			dot.textContent = ".";
+			dots.append(dot);
+		}
+		pending.append(dots);
+		const request = new AbortController(); activeRequest = request;
+		const timeout = window.setTimeout(() => request.abort(), trialApi ? 70000 : 50000); scrollMessages();
+		try {
+			const response = await fetch(service + "/chat", { method: "POST", priority: "high", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ message: question, history: history.slice(-10), sessionId }), signal: request.signal });
+			const data = await response.json();
+			if (activeRequest !== request) return;
+			if (!response.ok || typeof data.answer !== "string") {
+				console.warn("Meet reply HTTP failure", response.status, data.error || "invalid_response");
+				pending.className = "meet-message meet-message--error";
+				pending.textContent = response.status === 429 ? "问题有点密集，请稍等再试。" : "这次没能收到回复，请稍后重试。";
+				meetInput.value = question;
+			} else {
+				window.clearTimeout(timeout);
+				pending.className = "meet-message meet-message--assistant";
+				await revealReply(pending, data.answer, request.signal);
+				if (activeRequest !== request) return;
+				serviceMode = data.mode;
+				history = [...history, { role: "user", content: question }, { role: "assistant", content: data.answer, source_ids: Array.isArray(data.source_ids) ? data.source_ids.filter((id) => typeof id === "string") : [] }].slice(-10);
+				if (meetNote) meetNote.textContent = baseNote();
+			}
+		} catch (error) {
+			console.warn("Meet reply failure", error instanceof Error ? error.name + ": " + error.message : "unknown");
+			if (activeRequest !== request) return;
+			pending.className = "meet-message meet-message--error"; pending.textContent = "这次没能收到回复，请稍后重试。"; meetInput.value = question;
+		} finally {
+			window.clearTimeout(timeout);
+			if (activeRequest === request) { sending = false; activeRequest = null; syncSend(); if (!meetChat?.hidden) meetInput.focus({ preventScroll: true }); }
+		}
+	});
+	meetInput?.addEventListener("input", syncSend);
+	meetInput?.addEventListener("keydown", (event) => {
+		if (event.key === "Enter" && !event.shiftKey && !event.isComposing) { event.preventDefault(); meetForm?.requestSubmit(); }
+	});
+	document.querySelector(".meet-reset")?.addEventListener("click", () => {
+		activeRequest?.abort(); activeRequest = null; sending = false; history = []; sessionId = crypto.randomUUID();
+		meetMessages?.replaceChildren(); meetMessages?.setAttribute("aria-busy", "false"); if (meetWelcome) meetWelcome.hidden = false;
+		renderPrompts();
+		if (meetInput) meetInput.value = "";
+		syncSend(); void checkService(); meetInput?.focus();
+	});
+	meetTrigger?.addEventListener("click", () => { if (meetChat && !meetChat.hidden) void checkService(); });
+	syncSend();
+
 	const HIDE_DELAY_MS = 180;
 	const EDGE_GAP = 16;
 	const prefersReducedMotion = window.matchMedia(
